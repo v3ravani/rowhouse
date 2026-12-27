@@ -1,42 +1,27 @@
-import { useQuery } from '@tanstack/react-query'
-import { Route, Routes } from 'react-router-dom'
-import { apiRequest } from './api/client'
-import { AppShell } from './components/layout/AppShell'
-import { EmptyState, LoadingState } from './components/ui/Surface'
-import { FolderKanban } from 'lucide-react'
-
-interface HealthResponse {
-  status: string
-  app: string
-  database: string
-  ai_configured: boolean
-}
-
-function HomePlaceholder() {
-  const health = useQuery({
-    queryKey: ['health'],
-    queryFn: () => apiRequest<HealthResponse>('/health'),
-  })
-
-  return (
-    <AppShell aiConfigured={health.data?.ai_configured}>
-      {health.isLoading ? (
-        <LoadingState label="Connecting to Rowhouse workspace..." />
-      ) : (
-        <EmptyState
-          icon={<FolderKanban className="h-5 w-5" />}
-          title="Welcome to Rowhouse"
-          description="Your data, in perspective. Create a project or load the sample dataset to start analyzing."
-        />
-      )}
-    </AppShell>
-  )
-}
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AskDataPage } from './pages/AskDataPage'
+import { ChartBuilderPage } from './pages/ChartBuilderPage'
+import { CleaningPage } from './pages/CleaningPage'
+import { ExplorerPage } from './pages/ExplorerPage'
+import { InsightsPage } from './pages/InsightsPage'
+import { OverviewPage } from './pages/OverviewPage'
+import { ProfilePage } from './pages/ProfilePage'
+import { ProjectPage } from './pages/ProjectPage'
+import { ProjectsPage } from './pages/ProjectsPage'
 
 export function App() {
   return (
     <Routes>
-      <Route path="*" element={<HomePlaceholder />} />
+      <Route path="/" element={<ProjectsPage />} />
+      <Route path="/projects/:projectId" element={<ProjectPage />} />
+      <Route path="/datasets/:datasetId/overview" element={<OverviewPage />} />
+      <Route path="/datasets/:datasetId/explorer" element={<ExplorerPage />} />
+      <Route path="/datasets/:datasetId/profile" element={<ProfilePage />} />
+      <Route path="/datasets/:datasetId/charts" element={<ChartBuilderPage />} />
+      <Route path="/datasets/:datasetId/ask" element={<AskDataPage />} />
+      <Route path="/datasets/:datasetId/insights" element={<InsightsPage />} />
+      <Route path="/datasets/:datasetId/cleaning" element={<CleaningPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
