@@ -2,6 +2,15 @@
 
 **Your data, in perspective.**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-rowhouse--web.onrender.com-405D70?style=flat-square&logo=render&logoColor=white)](https://rowhouse-web.onrender.com/)
+[![CI](https://img.shields.io/github/actions/workflow/status/v3ravani/rowhouse/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/v3ravani/rowhouse/actions)
+[![Powered by Adaption](https://img.shields.io/badge/Powered%20by-Adaption-273B4B?style=flat-square)](https://adaptionlabs.ai)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-405D70?style=flat-square&logo=python&logoColor=white)](backend/)
+[![React](https://img.shields.io/badge/React-19%20%2B%20TypeScript-6F92A6?style=flat-square&logo=react&logoColor=white)](frontend/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-9DB598?style=flat-square)](LICENSE)
+
+**Live App:** [https://rowhouse-web.onrender.com/](https://rowhouse-web.onrender.com/)
+
 Rowhouse is an AI-powered data analytics workspace for uploading CSV and Excel datasets, understanding their structure and quality, exploring rows interactively, building charts, cleaning data with recoverable version history, asking natural-language questions powered by **Adaption**, and exporting results.
 
 ## Problem Statement
@@ -155,9 +164,11 @@ npm run build
 - Public deployment requires a persistent disk attached to the backend service for SQLite and `STORAGE_DIR`.
 - Adaption features send bounded schema metadata, redacted sample rows, and computed query results to the external Adaption API.
 
-## Deployment Note
+## Deployment
 
-Rowhouse is ready for local review and has not been deployed yet. For Render deployment, host the frontend as a Static Site and the backend as a Web Service with a persistent disk mounted for SQLite and `STORAGE_DIR`.
+Live frontend: [https://rowhouse-web.onrender.com/](https://rowhouse-web.onrender.com/)
+
+Deployed using the Render Blueprint in [render.yaml](render.yaml). See [docs/deployment.md](docs/deployment.md) for setup details and persistent storage notes (on the Render Free tier, SQLite and uploaded files use ephemeral storage and reset on restart or redeploy).
 
 ## Contributing & License
 

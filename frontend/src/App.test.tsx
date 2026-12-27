@@ -109,6 +109,9 @@ describe('Rowhouse ProjectsPage', () => {
     expect(screen.getByText('Rowhouse')).toBeInTheDocument()
     expect(await screen.findByText('Your data, in perspective.')).toBeInTheDocument()
     expect(await screen.findByText('Adaption connected')).toBeInTheDocument()
+    const ghLink = screen.getByRole('link', { name: /view rowhouse on github/i })
+    expect(ghLink).toHaveAttribute('href', 'https://github.com/v3ravani/rowhouse')
+    expect(ghLink).toHaveAttribute('target', '_blank')
 
     await userEvent.click(screen.getByRole('button', { name: /new project/i }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
