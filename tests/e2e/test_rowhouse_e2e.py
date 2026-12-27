@@ -51,8 +51,14 @@ def main() -> None:
             else None,
         )
 
-        # 1. Open Projects page and verify Adaption connected
+        # 1. Open Projects page, verify Welcome Modal, then dismiss it
         page.goto(BASE_URL, wait_until="networkidle")
+        page.get_by_role("dialog").wait_for(timeout=10_000)
+        assert page.get_by_text("From raw data to clear decisions.").is_visible()
+        assert page.get_by_alt_text("Adaption").is_visible()
+        page.get_by_role("button", name="Enter Workspace").click()
+        page.wait_for_timeout(300)
+        assert page.get_by_role("dialog").count() == 0
         assert page.get_by_text("Rowhouse").first.is_visible()
         page.get_by_text("Adaption connected").wait_for(timeout=10_000)
 

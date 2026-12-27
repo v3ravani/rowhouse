@@ -13,6 +13,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { rowhouseApi } from '../api/rowhouse'
 import { AppShell } from '../components/layout/AppShell'
+import { WelcomeModal } from '../components/layout/WelcomeModal'
+import { markWelcomeModalSeen, shouldShowWelcomeModal } from '../utils/welcome'
 import { Button } from '../components/ui/Button'
 import { ConfirmDialog, Dialog } from '../components/ui/Dialog'
 import { Input, Select, Textarea } from '../components/ui/Field'
@@ -33,6 +35,12 @@ export function ProjectsPage() {
   const [editDesc, setEditDesc] = useState('')
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [welcomeOpen, setWelcomeOpen] = useState<boolean>(() => shouldShowWelcomeModal())
+
+  const handleEnterWorkspace = () => {
+    markWelcomeModalSeen()
+    setWelcomeOpen(false)
+  }
 
   const aiStatusQuery = useQuery({
     queryKey: ['ai-status'],
@@ -372,6 +380,8 @@ export function ProjectsPage() {
         danger
         loading={deleteMutation.isPending}
       />
+
+      <WelcomeModal open={welcomeOpen} onEnter={handleEnterWorkspace} />
     </AppShell>
   )
 }

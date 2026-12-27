@@ -25,10 +25,72 @@ function mockFetchRoutes(handlers: (url: string, init?: RequestInit) => unknown)
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  window.sessionStorage.clear()
+})
+
+describe('WelcomeModal', () => {
+  it('displays once per session and dismisses via Enter Workspace button', async () => {
+    mockFetchRoutes((url) => {
+      if (url.includes('/ai/status')) return { configured: true, provider: 'adaption', model: 'qwen4-35b-a3b', message: 'ok' }
+      if (url.includes('/projects')) return []
+      return {}
+    })
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const { unmount } = render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/']}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('From raw data to clear decisions.')).toBeInTheDocument()
+    expect(screen.getByAltText('Adaption')).toBeInTheDocument()
+    expect(screen.getByText(/powered by/i)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: /enter workspace/i }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(window.sessionStorage.getItem('rowhouse_welcome_seen')).toBe('1')
+
+    unmount()
+
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/']}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('dismisses via Escape key', async () => {
+    mockFetchRoutes((url) => {
+      if (url.includes('/ai/status')) return { configured: true, provider: 'adaption', model: 'qwen4-35b-a3b', message: 'ok' }
+      if (url.includes('/projects')) return []
+      return {}
+    })
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/']}>
+          <App />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
 })
 
 describe('Rowhouse ProjectsPage', () => {
   it('renders brand identity, empty state, and opens create project dialog', async () => {
+    window.sessionStorage.setItem('rowhouse_welcome_seen', '1')
     mockFetchRoutes((url) => {
       if (url.includes('/ai/status')) return { configured: true, provider: 'adaption', model: 'qwen4-35b-a3b', message: 'ok' }
       if (url.includes('/projects')) return []
@@ -54,6 +116,7 @@ describe('Rowhouse ProjectsPage', () => {
   })
 
   it('lists existing projects returned by the API', async () => {
+    window.sessionStorage.setItem('rowhouse_welcome_seen', '1')
     mockFetchRoutes((url) => {
       if (url.includes('/ai/status')) return { configured: false, provider: 'adaption', model: null, message: 'not configured' }
       if (url.includes('/projects')) {
