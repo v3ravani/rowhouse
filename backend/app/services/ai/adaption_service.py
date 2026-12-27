@@ -455,7 +455,7 @@ class AdaptionService:
             "strongest_correlations": evidence.get("strongest_correlations", [])[:4],
         }
         payload = {"columns": [c["name"] for c in context["columns"]], "evidence": compact_evidence}
-        parsed, usage = self._call_structured(instructions, json.dumps(payload, ensure_ascii=True), InsightsResponse, max_output_tokens=4096)
+        parsed, usage = self._call_structured(instructions, json.dumps(payload, ensure_ascii=True), InsightsResponse, max_output_tokens=6000)
         return [item.model_dump() for item in parsed.insights], usage
 
     def generate_recommendations(self, context: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:

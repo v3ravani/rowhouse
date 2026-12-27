@@ -253,13 +253,21 @@ function OverviewContent({
           <div className="space-y-3">
             <h2 className="text-sm font-semibold text-ink">Automatic overview charts</h2>
             <div className="grid gap-4 lg:grid-cols-2">
-              {data.auto_charts.map((item) => (
-                <ChartRenderer
+              {data.auto_charts.map((item, idx) => (
+                <div
                   key={item.id}
-                  chart={item.chart}
-                  subtitle={item.reason}
-                  showExport
-                />
+                  className={
+                    data.auto_charts.length % 2 === 1 && idx === 0
+                      ? 'lg:col-span-2'
+                      : undefined
+                  }
+                >
+                  <ChartRenderer
+                    chart={item.chart}
+                    subtitle={item.reason}
+                    showExport
+                  />
+                </div>
               ))}
             </div>
           </div>

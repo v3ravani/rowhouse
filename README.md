@@ -26,6 +26,24 @@ People routinely receive CSV and Excel spreadsheets containing hundreds or thous
 - **Data Cleaning & Versioning**: 17 cleaning operations with non-mutating previews, destructive confirmations, immutable original uploads, version history timeline, undo, restore, and reset to original.
 - **Safe Exports**: Original, current, filtered, and versioned CSV exports with formula-injection protection, profile JSON exports, chart underlying CSV, and PNG/SVG chart downloads.
 
+## Screenshots
+
+### Overview Dashboard
+![Rowhouse Overview Dashboard](docs/screenshots/overview.png)
+
+### Ask Data (Powered by Adaption)
+![Rowhouse Ask Data](docs/screenshots/ask-data.png)
+
+### Grounded Insights
+![Rowhouse Insights](docs/screenshots/insights.png)
+
+### Data Explorer & Data Profile
+![Rowhouse Data Explorer](docs/screenshots/explorer.png)
+![Rowhouse Data Profile](docs/screenshots/profile.png)
+
+### Data Cleaning & Versioning
+![Rowhouse Data Cleaning](docs/screenshots/cleaning.png)
+
 ## Architecture
 
 ```

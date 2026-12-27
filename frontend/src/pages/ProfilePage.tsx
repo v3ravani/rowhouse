@@ -216,8 +216,8 @@ function ProfileContent({ datasetId, versionNumber }: { datasetId: string; versi
                   {col.date.distribution.length > 0 && (
                     <div className="h-24">
                       <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={col.date.distribution}>
-                          <XAxis dataKey="period" tick={{ fontSize: 10, fill: '#626862' }} interval="preserveStartEnd" />
+                        <BarChart data={col.date.distribution} margin={{ top: 4, right: 16, left: 16, bottom: 0 }}>
+                          <XAxis dataKey="period" tick={{ fontSize: 10, fill: '#626862' }} minTickGap={16} />
                           <YAxis hide />
                           <Tooltip />
                           <Bar dataKey="count" fill="#8BA5B0" radius={[2, 2, 0, 0]} />

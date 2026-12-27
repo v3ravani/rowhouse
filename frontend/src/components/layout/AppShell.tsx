@@ -181,7 +181,7 @@ export function AppShell({
   )
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex">
+    <div className="min-h-screen w-full overflow-x-clip bg-canvas text-ink flex">
       {/* Desktop sidebar */}
       <aside className="hidden lg:block w-60 shrink-0 sticky top-0 h-screen">
         {sidebarContent}

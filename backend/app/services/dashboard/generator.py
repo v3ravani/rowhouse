@@ -240,7 +240,7 @@ def generate_auto_chart_specs(schema: list[dict[str, Any]]) -> list[dict[str, An
         specs.append(
             {
                 "id": "auto_donut",
-                "reason": f"Composition share across {secondary_cat} categories.",
+                "reason": f"Composition share across {secondary_cat}.",
                 "spec": ChartSpecification(
                     chart_type="donut",
                     title=f"Share of {primary_metric.replace('_', ' ').title()} by {secondary_cat.replace('_', ' ').title()}",

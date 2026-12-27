@@ -19,7 +19,7 @@ export function formatNumber(value: number | null | undefined, decimals?: number
     return value.toLocaleString()
   }
   if (Math.abs(value) >= 1000) {
-    return value.toLocaleString(undefined, { maximumFractionDigits: 1 })
+    return value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
   }
   return value.toLocaleString(undefined, { maximumFractionDigits: 2 })
 }
@@ -44,7 +44,9 @@ export function formatPercent(value: number | null | undefined, decimals = 1): s
 
 export function formatRelativeDate(iso: string | null | undefined): string {
   if (!iso) return '—'
-  const date = new Date(iso)
+  // SQLite returns naive UTC timestamps; treat strings without timezone designator as UTC.
+  const normalized = /([zZ]|[+-]\d{2}:\d{2})$/.test(iso) ? iso : `${iso}Z`
+  const date = new Date(normalized)
   if (Number.isNaN(date.getTime())) return iso
   const diffMs = Date.now() - date.getTime()
   const diffMins = Math.floor(diffMs / 60_000)

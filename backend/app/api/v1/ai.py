@@ -336,6 +336,9 @@ def generate_dataset_insights(
                     except Exception:
                         item["suggested_chart"] = None
         except RowhouseError as exc:
+            import logging
+
+            logging.getLogger("rowhouse.ai").warning("Insights fallback (%s): %s", exc.code, exc.message)
             insights_list = generate_baseline_insights(evidence)
             source = "deterministic_fallback"
             fallback_note = exc.message

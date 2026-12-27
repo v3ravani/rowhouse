@@ -285,7 +285,7 @@ export function ChartRenderer({
   }
 
   return (
-    <div ref={containerRef} className="rounded-[8px] border border-border bg-surface p-4 flex flex-col">
+    <div ref={containerRef} className="min-w-0 max-w-full overflow-hidden rounded-[8px] border border-border bg-surface p-4 flex flex-col">
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-[14px] font-semibold text-ink">{spec.title}</h3>
