@@ -374,7 +374,7 @@ class AdaptionService:
         }
         if history:
             payload["recent_conversation"] = history[-6:]
-        return self._call_structured(instructions, json.dumps(payload, ensure_ascii=True), StructuredQueryPlan, max_output_tokens=1100)
+        return self._call_structured(instructions, json.dumps(payload, ensure_ascii=True), StructuredQueryPlan, max_output_tokens=2500)
 
     def explain_result(
         self,
@@ -402,7 +402,7 @@ class AdaptionService:
             "total_rows": total_rows,
             "computed_rows": result_rows[:25],
         }
-        return self._call_text(instructions, json.dumps(payload, ensure_ascii=True), max_output_tokens=450, temperature=0.1)
+        return self._call_text(instructions, json.dumps(payload, ensure_ascii=True), max_output_tokens=1200, temperature=0.1)
 
     def generate_chart_spec(
         self,
@@ -421,7 +421,7 @@ class AdaptionService:
             "Provide a clear, concise title and appropriate sort ('value_desc', 'label_asc', etc.)."
         )
         payload = {"dataset": context, "request": prompt}
-        return self._call_structured(instructions, json.dumps(payload, ensure_ascii=True), ChartSpecification, max_output_tokens=700)
+        return self._call_structured(instructions, json.dumps(payload, ensure_ascii=True), ChartSpecification, max_output_tokens=1800)
 
     def generate_insights(self, evidence: dict[str, Any], context: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         instructions = (
@@ -431,11 +431,31 @@ class AdaptionService:
             "- Cite only exact computed numbers from evidence.\n"
             "- Never claim causation from correlation.\n"
             "- Do not speculate on external business reasons not present in the data.\n"
-            "- Include a valid suggested_chart specification using real column names when helpful.\n"
+            "- Include a valid suggested_chart specification using real column names when helpful (otherwise null).\n"
             "- Categories: 'performance', 'trend', 'quality', 'correlation', 'outlier'."
         )
-        payload = {"columns": [c["name"] for c in context["columns"]], "evidence": evidence}
-        parsed, usage = self._call_structured(instructions, json.dumps(payload, ensure_ascii=True), InsightsResponse, max_output_tokens=1400)
+        compact_evidence = {
+            "summary": evidence.get("summary"),
+            "primary_metric": evidence.get("primary_metric"),
+            "secondary_metric": evidence.get("secondary_metric"),
+            "date_column": evidence.get("date_column"),
+            "breakdowns": [
+                {
+                    "dimension": b["dimension"],
+                    "metric": b["metric"],
+                    "top": b["top"][:3],
+                    "bottom": b["bottom"],
+                }
+                for b in evidence.get("breakdowns", [])[:3]
+            ],
+            "monthly_trend": evidence.get("monthly_trend", [])[-12:],
+            "missing_columns": evidence.get("missing_columns", [])[:5],
+            "outlier_columns": evidence.get("outlier_columns", [])[:5],
+            "negative_metrics": evidence.get("negative_metrics", [])[:4],
+            "strongest_correlations": evidence.get("strongest_correlations", [])[:4],
+        }
+        payload = {"columns": [c["name"] for c in context["columns"]], "evidence": compact_evidence}
+        parsed, usage = self._call_structured(instructions, json.dumps(payload, ensure_ascii=True), InsightsResponse, max_output_tokens=4096)
         return [item.model_dump() for item in parsed.insights], usage
 
     def generate_recommendations(self, context: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -449,7 +469,7 @@ class AdaptionService:
             instructions,
             json.dumps({"dataset": context}, ensure_ascii=True),
             RecommendationsResponse,
-            max_output_tokens=1100,
+            max_output_tokens=3000,
         )
         return [item.model_dump() for item in parsed.recommendations], usage
 
@@ -463,6 +483,6 @@ class AdaptionService:
             instructions,
             json.dumps({"dataset": context}, ensure_ascii=True),
             SuggestionsResponse,
-            max_output_tokens=500,
+            max_output_tokens=1500,
         )
         return parsed.suggestions, usage

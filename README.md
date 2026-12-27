@@ -2,31 +2,145 @@
 
 **Your data, in perspective.**
 
-Rowhouse is an AI-powered data analytics workspace for uploading CSV and Excel datasets, profiling structure and quality, exploring rows, building interactive charts, cleaning data with version history, asking natural-language questions powered by Adaption, and exporting results.
+Rowhouse is an AI-powered data analytics workspace for uploading CSV and Excel datasets, understanding their structure and quality, exploring rows interactively, building charts, cleaning data with recoverable version history, asking natural-language questions powered by **Adaption**, and exporting results.
+
+## Problem Statement
+
+People routinely receive CSV and Excel spreadsheets containing hundreds or thousands of rows, yet extracting reliable insights often requires juggling formulas, scripts, and disconnected tools. Rowhouse combines dataset ingestion, deterministic profiling, interactive exploration, visualization, safe data cleaning, version history, and Adaption-powered natural-language analytics inside one calm, consistent workspace.
+
+## Key Features
+
+- **Project Management**: Persistent SQLite projects with search, sorting, rename/description editing, and cascade deletion.
+- **CSV & Excel Ingestion**: Drag-and-drop upload, file/size validation, delimiter sniffing, UTF-8/BOM handling, duplicate header deduplication, Excel sheet listing and switching, empty-sheet handling, and preview before import.
+- **Bundled Sample Dataset**: Reproducible synthetic retail sales dataset (`samples/retail_sales.csv`, 3,228 rows, seed `42`) with one-click project creation and CSV download.
+- **Interactive Data Explorer**: Server-side pagination, global search, column sorting, column visibility picker, typed AND-combined multi-filter builder, and filtered CSV export.
+- **Data Profiling**: Dataset quality score, missing and duplicate counts, column-level statistics, histograms, category breakdowns, date distributions, text lengths, IQR outlier detection, and Pearson correlation matrix.
+- **Schema-Aware Dashboard**: Automatic KPIs and visualizations tailored to each dataset's columns, updated dynamically with shared filters, plus saved charts from Chart Builder or Ask Data.
+- **Chart Builder**: Bar, horizontal bar, line, area, donut, scatter, and histogram charts with aggregation, date grouping, sorting, limits, filters, styling, PNG/SVG/CSV export, edit, duplicate, and delete.
+- **Adaption AI Integration**:
+  - **Ask Data**: Natural-language questions translated into Pydantic-validated query plans and executed deterministically by the backend.
+  - **Contextual Follow-ups**: Persistent conversation history scoped by dataset version.
+  - **Natural-Language Charts**: Plain-language requests compiled into validated `ChartSpecification` objects rendered by the shared Recharts engine.
+  - **Grounded Dataset Insights**: Evidence-first insights computed statistically before Adaption explains them, cached per dataset version (with deterministic fallback when AI is unavailable).
+  - **Recommendations & Suggested Questions**: Contextual chart ideas and starter prompts tailored to real dataset columns.
+- **Data Cleaning & Versioning**: 17 cleaning operations with non-mutating previews, destructive confirmations, immutable original uploads, version history timeline, undo, restore, and reset to original.
+- **Safe Exports**: Original, current, filtered, and versioned CSV exports with formula-injection protection, profile JSON exports, chart underlying CSV, and PNG/SVG chart downloads.
 
 ## Architecture
 
 ```
-React + TypeScript
+React + TypeScript (Vite, Tailwind CSS, TanStack Query, Recharts)
         |
-        v
+        v  /api/v1
 FastAPI REST API
         |
-        +---- Project Service
-        +---- Dataset Service
-        +---- Analytics Engine
-        +---- Profiling Engine
-        +---- Cleaning Engine
-        +---- Chart Service
-        +---- Adaption Service -> Adaption API
-        +---- SQLAlchemy -> SQLite
-        +---- Local Dataset Storage
+        +---- Projects & Datasets API
+        +---- Shared Deterministic Analytics Engine
+        +---- Profiling & Dashboard Engine
+        +---- Cleaning & Versioning Engine
+        +---- Formula-Safe Export Service
+        +---- Adaption Service ----> Adaption API (qwen4-35b-a3b)
+        +---- SQLAlchemy / Alembic -> SQLite
+        +---- Local Storage --------> originals/, versions/, temporary/
 ```
 
-## Status
+See [docs/architecture.md](docs/architecture.md) for details.
 
-Active development — foundation stage complete. Documentation and screenshots will be updated as features land.
+## Technology Stack
 
-## License
+- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, Recharts, Lucide React, Vitest, React Testing Library
+- **Backend**: Python, FastAPI, Uvicorn, Pydantic, SQLAlchemy, Alembic, SQLite, Pandas, NumPy, OpenPyXL, Official `adaption` SDK, Pytest, Ruff
+- **CI**: GitHub Actions (`.github/workflows/ci.yml`) running backend lint/migrations/tests and frontend lint/typecheck/tests/build
 
-MIT — see [LICENSE](LICENSE).
+## Quick Start
+
+### 1. Configure environment
+
+```bash
+cp .env.example .env
+```
+
+Add `ADAPTION_API_KEY` (and optionally `ADAPTION_MODEL=qwen4-35b-a3b`) to `.env`. Manual analytics work even without an API key.
+
+### 2. Start the backend
+
+```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Interactive OpenAPI documentation: `http://127.0.0.1:8000/docs`
+
+### 3. Start the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` and click **Try sample dataset** to explore immediately.
+
+## Testing
+
+```bash
+# Backend
+cd backend
+ruff check app tests
+pytest -v
+
+# Optional live Adaption integration test (requires ADAPTION_API_KEY)
+RUN_LIVE_ADAPTION_TESTS=1 pytest tests/test_adaption_live.py -v -s
+
+# Frontend
+cd frontend
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+```
+
+## Environment Variables
+
+| Variable | Description | Default |
+| --- | --- | --- |
+| `APP_ENV` | Environment name | `development` |
+| `APP_NAME` | Display name | `Rowhouse` |
+| `DATABASE_URL` | SQLite connection string | `sqlite:///./rowhouse.db` |
+| `STORAGE_DIR` | Local storage root for uploads & versions | `./storage` |
+| `MAX_UPLOAD_MB` | Maximum upload file size (MB) | `50` |
+| `MAX_DATASET_ROWS` | Maximum rows accepted on import | `100000` |
+| `ADAPTION_API_KEY` | Backend-only Adaption API key | *(empty)* |
+| `ADAPTION_MODEL` | Hosted Adaption model ID (auto-detected if empty) | *(auto)* |
+| `ADAPTION_TIMEOUT_SECONDS` | Request timeout for Adaption calls | `60` |
+| `CORS_ORIGINS` | Comma-separated allowed origins | `http://localhost:5173,http://127.0.0.1:5173` |
+| `VITE_API_BASE_URL` | Public API base URL for frontend | `http://localhost:8000/api/v1` |
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [REST API Reference](docs/api.md)
+- [Adaption Integration](docs/adaption-integration.md)
+- [Data Processing & Cleaning](docs/data-processing.md)
+- [Local Development](docs/local-development.md)
+- [Sample Dataset](docs/sample-dataset.md)
+
+## Known Limitations
+
+- Single-user local workspace: multi-tenant authentication, user accounts, and team permissions are out of scope for this version.
+- Designed for datasets up to the configured row/file limits (`MAX_DATASET_ROWS=100000`, `MAX_UPLOAD_MB=50`); version snapshots are stored as UTF-8 CSV files.
+- Public deployment requires a persistent disk attached to the backend service for SQLite and `STORAGE_DIR`.
+- Adaption features send bounded schema metadata, redacted sample rows, and computed query results to the external Adaption API.
+
+## Deployment Note
+
+Rowhouse is ready for local review and has not been deployed yet. For Render deployment, host the frontend as a Static Site and the backend as a Web Service with a persistent disk mounted for SQLite and `STORAGE_DIR`.
+
+## Contributing & License
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under the [MIT License](LICENSE).
