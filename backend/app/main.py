@@ -47,6 +47,11 @@ def create_app() -> FastAPI:
             "docs": "/docs",
         }
 
+    @app.get("/health", tags=["health"])
+    def liveness() -> dict[str, str]:
+        """Lightweight public liveness endpoint with no database or external API access."""
+        return {"status": "ok"}
+
     return app
 
 
