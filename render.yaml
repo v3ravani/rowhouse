@@ -1,0 +1,51 @@
+services:
+  # Backend: FastAPI + SQLite + local dataset storage on a persistent disk
+  - type: web
+    name: rowhouse-api
+    runtime: python
+    plan: starter # Persistent disks require Starter ($7/mo) or higher; Free tier is ephemeral
+    region: oregon
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    disk:
+      name: rowhouse-data
+      mountPath: /var/data
+      sizeGB: 1 # $0.25/GB/mo on Render
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_NAME
+        value: Rowhouse
+      - key: PYTHON_VERSION
+        value: 3.14.6
+      - key: DATABASE_URL
+        value: sqlite:////var/data/rowhouse.db
+      - key: STORAGE_DIR
+        value: /var/data/storage
+      - key: MAX_UPLOAD_MB
+        value: "50"
+      - key: MAX_DATASET_ROWS
+        value: "100000"
+      - key: ADAPTION_MODEL
+        value: qwen4-35b-a3b
+      - key: ADAPTION_TIMEOUT_SECONDS
+        value: "60"
+      - key: ADAPTION_API_KEY
+        sync: false # Set securely in Render dashboard (never commit)
+      - key: CORS_ORIGINS
+        sync: false # Set to your frontend Render URL, e.g. https://rowhouse-web.onrender.com
+
+  # Frontend: React + Vite Static Site (always free on Render)
+  - type: web
+    name: rowhouse-web
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false # Set to https://rowhouse-api.onrender.com/api/v1 before building
